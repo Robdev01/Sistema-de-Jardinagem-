@@ -1,10 +1,13 @@
 package interfaces;
 
-import models.Planta.Planta;
+import models.Produto.Produto;
+import java.util.List;
 
 public interface Catalogavel {
 
-    void adicionarPlanta(Planta planta);
-    Planta buscarPorNome(String nome);
-    void listarPlantas();
+    void adicionar(Produto produto);
+
+    Produto buscarPorNome(String nome);
+
+    List<Produto> listarTodos();
 }

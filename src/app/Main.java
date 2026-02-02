@@ -1,73 +1,188 @@
 package app;
 
-import models.Planta.Planta;
 import models.Planta.PlantaMedicinal;
 import models.Planta.PlantaOrnamental;
-import service.CatalogoPlantasService;
+import models.Ferramenta.Ferramenta;
+import models.Vaso.Vaso;
+import models.Produto.Produto;
+import service.CatalogoProdutosService;
+import service.EstoqueService;
 import util.Mensagens;
 
 import java.util.Scanner;
 
 public class Main {
 
+    private static final CatalogoProdutosService catalogoService =
+            new CatalogoProdutosService();
+
+    private static final EstoqueService estoqueService =
+            new EstoqueService();
+
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
-        CatalogoPlantasService service = new CatalogoPlantasService();
         int opcao;
 
         do {
-            Mensagens.menu();
+            Mensagens.menuPrincipal();
             opcao = sc.nextInt();
             sc.nextLine();
 
             switch (opcao) {
-                case 1 -> cadastrarPlanta(sc, service);
-                case 2 -> buscarPlanta(sc, service);
-                case 3 -> service.listarPlantas();
-                case 4 -> System.out.println("Encerrando aplicação...");
-                default -> System.out.println("Opção inválida!");
+                case 1 -> cadastrarProduto(sc);
+                case 2 -> listarProdutos();
+                case 3 -> buscarProduto(sc);
+                case 4 -> adicionarEstoque(sc);
+                case 5 -> removerEstoque(sc);
+                case 0 -> Mensagens.encerrando();
+                default -> Mensagens.dadosInvalidos();
             }
 
-        } while (opcao != 4);
+        } while (opcao != 0);
 
         sc.close();
     }
 
-    private static void cadastrarPlanta(Scanner sc, CatalogoPlantasService service) {
+    // ================= AÇÕES =================
 
-        System.out.print("Nome da planta: ");
-        String nome = sc.nextLine();
+    private static void cadastrarProduto(Scanner sc) {
 
-        System.out.print("Ambiente ideal (Sol / Sombra / Meia sombra): ");
-        String ambiente = sc.nextLine();
-
-        System.out.print("Regas por semana: ");
-        int regas = sc.nextInt();
-        sc.nextLine();
-
-        System.out.print("Tipo (1-Ornamental | 2-Medicinal): ");
+        Mensagens.menuTipoProduto();
         int tipo = sc.nextInt();
         sc.nextLine();
 
-        Planta planta = (tipo == 2)
-                ? new PlantaMedicinal(nome, ambiente, regas)
-                : new PlantaOrnamental(nome, ambiente, regas);
-
-        service.adicionarPlanta(planta);
-    }
-
-    private static void buscarPlanta(Scanner sc, CatalogoPlantasService service) {
-
-        System.out.print("Nome da planta: ");
+        System.out.print("Nome: ");
         String nome = sc.nextLine();
 
-        Planta planta = service.buscarPorNome(nome);
+        System.out.print("Preço: ");
+        double preco = sc.nextDouble();
 
-        if (planta == null) {
-            System.out.println("❌ Planta não encontrada.");
-        } else {
-            planta.exibirInformacoes();
+        System.out.print("Quantidade em estoque: ");
+        int estoque = sc.nextInt();
+        sc.nextLine();
+
+        Produto produto = null;
+
+        switch (tipo) {
+            case 1 -> {
+                System.out.print("Ambiente ideal: ");
+                String ambiente = sc.nextLine();
+
+                System.out.print("Regas por semana: ");
+                int regas = sc.nextInt();
+                sc.nextLine();
+
+                produto = new PlantaOrnamental(nome, preco, estoque, ambiente, regas);
+            }
+            case 2 -> {
+                System.out.print("Ambiente ideal: ");
+                String ambiente = sc.nextLine();
+
+                System.out.print("Regas por semana: ");
+                int regas = sc.nextInt();
+                sc.nextLine();
+
+                produto = new PlantaMedicinal(nome, preco, estoque, ambiente, regas);
+            }
+            case 3 -> {
+                System.out.print("Material: ");
+                String material = sc.nextLine();
+
+                System.out.print("Finalidade: ");
+                String finalidade = sc.nextLine();
+
+                produto = new Ferramenta(nome, preco, estoque, material, finalidade);
+            }
+            case 4 -> {
+                System.out.print("Material: ");
+                String material = sc.nextLine();
+
+                System.out.print("Tamanho: ");
+                String tamanho = sc.nextLine();
+
+                produto = new Vaso(nome, preco, estoque, material, tamanho);
+            }
+            default -> {
+                Mensagens.dadosInvalidos();
+                return;
+            }
         }
+
+        catalogoService.adicionar(produto);
+        Mensagens.produtoCadastrado();
+    }
+
+    private static void listarProdutos() {
+
+        if (catalogoService.listarTodos().isEmpty()) {
+            Mensagens.nenhumProduto();
+            return;
+        }
+
+        System.out.println("\n📋 PRODUTOS CADASTRADOS:");
+        catalogoService.listarTodos().forEach(produto ->
+                System.out.println(
+                        "- " + produto.getNome() +
+                                " | Estoque: " + produto.getQuantidadeEmEstoque()
+                )
+        );
+    }
+
+    private static void buscarProduto(Scanner sc) {
+
+        System.out.print("Nome do produto: ");
+        String nome = sc.nextLine();
+
+        Produto produto = catalogoService.buscarPorNome(nome);
+
+        if (produto == null) {
+            Mensagens.produtoNaoEncontrado();
+            return;
+        }
+
+        System.out.println("\n🔎 PRODUTO ENCONTRADO:");
+        System.out.println("Nome: " + produto.getNome());
+        System.out.println("Preço: R$ " + produto.getPreco());
+        System.out.println("Estoque: " + produto.getQuantidadeEmEstoque());
+    }
+
+    private static void adicionarEstoque(Scanner sc) {
+
+        System.out.print("Nome do produto: ");
+        String nome = sc.nextLine();
+
+        Produto produto = catalogoService.buscarPorNome(nome);
+
+        if (produto == null) {
+            Mensagens.produtoNaoEncontrado();
+            return;
+        }
+
+        System.out.print("Quantidade a adicionar: ");
+        int quantidade = sc.nextInt();
+        sc.nextLine();
+
+        estoqueService.adicionarEstoque(produto, quantidade);
+        Mensagens.estoqueAtualizado();
+    }
+
+    private static void removerEstoque(Scanner sc) {
+
+        System.out.print("Nome do produto: ");
+        String nome = sc.nextLine();
+
+        Produto produto = catalogoService.buscarPorNome(nome);
+
+        if (produto == null) {
+            Mensagens.produtoNaoEncontrado();
+            return;
+        }
+
+        System.out.print("Quantidade a remover: ");
+        int quantidade = sc.nextInt();
+        sc.nextLine();
+
+        estoqueService.removerEstoque(produto, quantidade);
     }
 }

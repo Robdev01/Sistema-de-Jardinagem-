@@ -3,7 +3,7 @@ package models.Produto;
 public abstract class Produto {
     private String nome;
     private double preco;
-    private int quantidadeEmEstoque;
+    protected int quantidadeEmEstoque;
 
     protected  Produto(String nome, double preco, int quantidadeEmEstoque) {
         this.nome = nome;
@@ -19,6 +19,13 @@ public abstract class Produto {
     }
     public int getQuantidadeEmEstoque(){
         return quantidadeEmEstoque;
+    }
+    public void aumentarQuantidade(int quantidade) {
+        this.quantidadeEmEstoque += quantidade;
+    }
+
+   public void diminuirQuantidade(int quantidade) {
+        this.quantidadeEmEstoque -= quantidade;
     }
 
     public abstract String getCategoria();
