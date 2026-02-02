@@ -1,7 +1,7 @@
 package service;
 
 import interfaces.Catalogavel;
-import models.Planta;
+import models.Planta.Planta;
 import repository.PlantaRepository;
 
 public class CatalogoPlantasService implements Catalogavel {

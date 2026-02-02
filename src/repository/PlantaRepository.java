@@ -1,6 +1,6 @@
 package repository;
 
-import models.Planta;
+import models.Planta.Planta;
 
 import java.util.ArrayList;
 import java.util.List;

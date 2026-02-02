@@ -1,6 +1,8 @@
 package app;
 
-import models.*;
+import models.Planta.Planta;
+import models.Planta.PlantaMedicinal;
+import models.Planta.PlantaOrnamental;
 import service.CatalogoPlantasService;
 import util.Mensagens;
 

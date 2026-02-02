@@ -1,6 +1,6 @@
 package interfaces;
 
-import models.Planta;
+import models.Planta.Planta;
 
 public interface Catalogavel {
 
